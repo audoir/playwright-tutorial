@@ -279,14 +279,232 @@ Install the Playwright extension for:
 - Recording new tests
 - Viewing test results inline
 
-## 🎯 Learning Path
+## 🎯 Step-by-Step Learning Guide
 
-1. **Start Here**: Read the [complete tutorial](./PLAYWRIGHT_TUTORIAL.md)
-2. **Explore the App**: Run `npm run dev` and explore TestShop
-3. **Run Tests**: Execute `npm run test:ui` to see tests in action
-4. **Write Tests**: Create your own test file
-5. **Debug**: Use trace viewer and VS Code extension
-6. **Scale**: Organize tests and add helper functions
+### Phase 1: Setup and Exploration (15 minutes)
+
+#### Step 1: Initial Setup
+```bash
+# Clone and install dependencies
+npm install
+
+# Start the development server
+npm run dev
+```
+Visit [http://localhost:3000](http://localhost:3000) and explore the TestShop application.
+
+#### Step 2: Explore the Project Structure
+View these files in order to understand the project:
+
+1. **Configuration Files**:
+   - `package.json` - See available scripts and dependencies
+   - `playwright.config.ts` - Understand test configuration
+   
+2. **Application Structure**:
+   - `app/page.tsx` - Homepage component
+   - `app/products/page.tsx` - Products page
+   - `app/login/page.tsx` - Login functionality
+   - `app/contact/page.tsx` - Contact form
+
+3. **Test Files Overview**:
+   - `tests/` directory - All test files
+   - Start with `tests/example.spec.ts` - Basic homepage tests
+
+### Phase 2: Basic Testing (20 minutes)
+
+#### Step 3: Run Your First Test
+```bash
+# Run a single basic test file
+npx playwright test tests/example.spec.ts --headed
+
+# View the HTML report
+npx playwright show-report
+```
+
+#### Step 4: Understand Test Structure
+Open and study these files in order:
+
+1. **`tests/example.spec.ts`** - Basic homepage tests
+   - Navigation testing
+   - Element visibility checks
+   - Mobile responsiveness
+
+2. **`tests/products.spec.ts`** - Product page interactions
+   - Filtering and sorting
+   - Add to cart functionality
+   - Search features
+
+#### Step 5: Interactive Testing
+```bash
+# Run tests in UI mode for better understanding
+npm run test:ui
+
+# Select tests/example.spec.ts and run individual tests
+# Watch how each test step executes
+```
+
+### Phase 3: Form and Validation Testing (25 minutes)
+
+#### Step 6: Form Testing Basics
+```bash
+# Run login tests to see form validation
+npx playwright test tests/login.spec.ts --headed
+```
+
+Study these files:
+1. **`tests/login.spec.ts`** - Authentication and form validation
+   - Input validation
+   - Error message handling
+   - Success flows
+
+2. **`tests/contact.spec.ts`** - Contact form testing
+   - Multi-field forms
+   - Dropdown selections
+   - Form submission
+
+#### Step 7: Run Form Tests Step by Step
+```bash
+# Run specific test cases
+npx playwright test tests/login.spec.ts -g "should show validation errors"
+npx playwright test tests/contact.spec.ts -g "should submit contact form"
+```
+
+### Phase 4: Advanced Features (30 minutes)
+
+#### Step 8: Visual Testing
+```bash
+# Run visual regression tests
+npx playwright test tests/visual.spec.ts --headed
+
+# Update screenshots if needed (first run)
+npx playwright test tests/visual.spec.ts --update-snapshots
+```
+
+Study: **`tests/visual.spec.ts`** - Screenshot comparisons and visual testing
+
+#### Step 9: API Testing
+```bash
+# Run API tests
+npx playwright test tests/api.spec.ts
+```
+
+Study: **`tests/api.spec.ts`** - Direct API testing and network mocking
+
+#### Step 10: Authentication Setup
+Study these files to understand session management:
+1. **`tests/auth.setup.ts`** - Authentication setup
+2. **`tests/authenticated.spec.ts`** - Tests requiring login
+
+```bash
+# Run authenticated tests
+npx playwright test tests/authenticated.spec.ts
+```
+
+### Phase 5: Advanced Concepts (20 minutes)
+
+#### Step 11: Advanced Testing Patterns
+```bash
+# Run advanced tests with complex scenarios
+npx playwright test tests/advanced.spec.ts --headed
+```
+
+Study: **`tests/advanced.spec.ts`** - Complex testing scenarios and patterns
+
+#### Step 12: Helper Functions
+Explore: **`tests/helpers/`** directory - Reusable test utilities and page objects
+
+### Phase 6: Running Full Test Suite (10 minutes)
+
+#### Step 13: Progressive Test Execution
+Run tests in increasing complexity:
+
+```bash
+# 1. Basic smoke tests
+npx playwright test --grep "@smoke"
+
+# 2. Single browser (fastest)
+npx playwright test --project chromium
+
+# 3. Multiple browsers
+npx playwright test --project chromium --project firefox
+
+# 4. All tests including mobile
+npm test
+
+# 5. Full test suite with report
+npm run test:report
+```
+
+#### Step 14: Different Test Modes
+Experience different ways to run tests:
+
+```bash
+# Headed mode (see browser)
+npm run test:headed
+
+# UI mode (interactive)
+npm run test:ui
+
+# Mobile testing
+npm run test:mobile
+
+# Specific browser testing
+npm run test:firefox
+npm run test:webkit
+```
+
+### Phase 7: Debugging and Analysis (15 minutes)
+
+#### Step 15: Debugging Tools
+```bash
+# Run tests and explore debugging features
+npm run test:report
+```
+
+In the HTML report:
+1. Click on any failed test
+2. View screenshots and videos
+3. Open trace viewer
+4. Explore network requests and console logs
+
+#### Step 16: VS Code Integration
+1. Install "Playwright Test for VSCode" extension
+2. Open Test Explorer panel
+3. Run individual tests from the editor
+4. Set breakpoints and debug
+
+### Complete Learning Path Summary
+
+**Beginner (45 minutes)**:
+- Phase 1: Setup → Phase 2: Basic Testing → Phase 3: Form Testing
+
+**Intermediate (50 minutes)**:
+- Phase 4: Advanced Features → Phase 5: Advanced Concepts
+
+**Advanced (25 minutes)**:
+- Phase 6: Full Test Suite → Phase 7: Debugging
+
+**Total Time**: ~2 hours for complete mastery
+
+### Quick Reference Commands
+
+```bash
+# Development
+npm run dev                    # Start app (required for tests)
+
+# Basic Testing
+npx playwright test tests/example.spec.ts --headed    # First test
+npm run test:ui                                       # Interactive mode
+
+# Progressive Testing
+npx playwright test --grep "@smoke"                   # Smoke tests only
+npx playwright test --project chromium                # Single browser
+npm test                                             # All tests
+
+# Debugging
+npm run test:report                                   # View results
+npx playwright show-report                           # Open report
+```
 
 ## 📝 Demo Credentials
 
