@@ -18,10 +18,13 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('name');
   const [cart, setCart] = useState<number[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredProducts = products.filter(product => 
-    selectedCategory === 'All' || product.category === selectedCategory
-  );
+  const filteredProducts = products.filter(product => {
+    const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
+    const matchesSearch = searchTerm === '' || product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (sortBy === 'price') return a.price - b.price;
@@ -38,6 +41,15 @@ export default function Products() {
   };
 
   const isInCart = (productId: number) => cart.includes(productId);
+
+  const handleSearch = () => {
+    // Search is handled automatically through the searchTerm state
+    // This function can be used for additional search logic if needed
+  };
+
+  const clearSearch = () => {
+    setSearchTerm('');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -115,6 +127,13 @@ export default function Products() {
           </div>
         </div>
 
+        {/* Search Results Info */}
+        {searchTerm && (
+          <div className="mb-4 text-gray-600" data-testid="search-results-info">
+            Found {sortedProducts.length} product{sortedProducts.length !== 1 ? 's' : ''} matching "{searchTerm}"
+          </div>
+        )}
+
         {/* Product Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="product-grid">
           {sortedProducts.map(product => (
@@ -174,15 +193,27 @@ export default function Products() {
             <input
               type="text"
               placeholder="Search for products..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               data-testid="search-input"
             />
             <button
+              onClick={handleSearch}
               className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors"
               data-testid="search-button"
             >
               Search
             </button>
+            {searchTerm && (
+              <button
+                onClick={clearSearch}
+                className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                data-testid="clear-search-button"
+              >
+                Clear
+              </button>
+            )}
           </div>
         </div>
       </main>

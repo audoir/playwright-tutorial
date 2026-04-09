@@ -365,11 +365,9 @@ npm run test:ui
 ### 🔍 **HANDS-ON: Advanced UI Mode Features**
 
 **Step 1**: Test a more complex scenario:
-```bash
-# In UI mode, select tests/products.spec.ts
-# Run "should filter products by category"
-# Watch how the filtering works step by step
-```
+1. In UI mode, select tests/products.spec.ts
+2. Run "category filtering works"
+3. Watch how the filtering works step by step
 
 **Step 2**: Inspect network requests:
 1. Run any test that loads the homepage
@@ -401,7 +399,7 @@ By the end of this section, you'll understand:
 
 **Step 2**: Run a single test to see it in action:
 ```bash
-npx playwright test tests/example.spec.ts -g "has correct title" --headed
+npx playwright test tests/example.spec.ts -g "has correct title and logo @smoke" --headed
 ```
 
 **Step 3**: Open `tests/products.spec.ts` to see more complex interactions:
@@ -464,7 +462,7 @@ npm run dev
 
 **Step 2**: Practice different locators by examining `tests/login.spec.ts`:
 ```bash
-npx playwright test tests/login.spec.ts -g "should show validation errors" --headed
+npx playwright test tests/login.spec.ts -g "validates required fields" --headed
 ```
 Notice how the test uses:
 - `getByTestId()` for form inputs
@@ -488,23 +486,55 @@ npm run test:ui
 ```typescript
 // Navigation
 await page.goto('/products');
+await page.goBack();
+await page.goForward();
+await page.reload();
 
-// Clicking
+// Clicking (various approaches)
 await page.getByTestId('button').click();
+await page.getByRole('button', { name: 'Sign In' }).click();
+await page.getByText('Add to Cart').click();
 
-// Typing
-await page.getByTestId('input').fill('text');
-
-// Selecting from dropdown
-await page.getByTestId('select').selectOption('value');
-
-// Checking/unchecking
+// Form interactions
+await page.getByLabel('Email Address').fill('test@example.com');
+await page.getByTestId('password-input').fill('password123');
+await page.getByTestId('select').selectOption('price');
 await page.getByTestId('checkbox').check();
 await page.getByTestId('checkbox').uncheck();
 
-// Waiting
+// File uploads
+await page.getByTestId('file-input').setInputFiles('path/to/file.pdf');
+
+// Keyboard actions
+await page.getByTestId('search').press('Enter');
+await page.keyboard.press('Escape');
+await page.keyboard.type('Hello World');
+
+// Mouse actions
+await page.getByTestId('element').hover();
+await page.getByTestId('element').dblclick();
+await page.mouse.click(100, 200); // coordinates
+
+// Waiting strategies
+await page.getByTestId('element').waitFor(); // Wait for element
 await page.waitForLoadState('networkidle');
-await page.waitForSelector('[data-testid="element"]');
+await page.waitForURL('/expected-url');
+await page.waitForTimeout(1000); // Use sparingly
+
+// Working with multiple elements
+const items = page.getByTestId('product-item');
+await expect(items).toHaveCount(6);
+await items.first().click();
+await items.nth(2).click();
+
+// Handling dialogs and popups
+page.on('dialog', dialog => dialog.accept());
+const popup = await page.waitForEvent('popup');
+await popup.getByText('Close').click();
+
+// Screenshots and visual testing
+await expect(page).toHaveScreenshot('homepage.png');
+await expect(page.getByTestId('hero')).toHaveScreenshot('hero-section.png');
 ```
 
 ### Assertions

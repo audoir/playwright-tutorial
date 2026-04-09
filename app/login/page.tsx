@@ -40,16 +40,34 @@ export default function Login() {
     }
 
     setIsLoading(true);
+    setErrors({});
     
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      if (formData.email === 'test@example.com' && formData.password === 'password123') {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          rememberMe: formData.rememberMe
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
         setLoginSuccess(true);
       } else {
-        setErrors({ general: 'Invalid email or password' });
+        setErrors({ general: data.error || 'Login failed' });
       }
-    }, 2000);
+    } catch (error) {
+      console.error('Login error:', error);
+      setErrors({ general: 'Network error. Please try again.' });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -217,12 +235,17 @@ export default function Login() {
               <h3 className="text-sm font-semibold text-yellow-800 mb-2" data-testid="demo-title">
                 Demo Credentials:
               </h3>
-              <p className="text-sm text-yellow-700" data-testid="demo-email">
-                Email: test@example.com
-              </p>
-              <p className="text-sm text-yellow-700" data-testid="demo-password">
-                Password: password123
-              </p>
+              <div className="space-y-1">
+                <p className="text-sm text-yellow-700" data-testid="demo-email">
+                  Email: test@example.com
+                </p>
+                <p className="text-sm text-yellow-700" data-testid="demo-password">
+                  Password: password123
+                </p>
+                <p className="text-xs text-yellow-600 mt-2">
+                  Other test accounts: admin@example.com/admin123, user@example.com/user123
+                </p>
+              </div>
             </div>
           </div>
         </div>

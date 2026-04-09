@@ -66,6 +66,8 @@ All pages include proper `data-testid` attributes for reliable testing.
 - `tests/example.spec.ts` - Homepage tests demonstrating basic concepts
 - `tests/products.spec.ts` - Product page functionality and interactions
 - `tests/login.spec.ts` - Form validation and authentication flows
+- `tests/login.integration.spec.ts` - Integration tests for login with real API
+- `tests/api.login.spec.ts` - Direct API testing for login endpoint
 - `tests/contact.spec.ts` - Contact form testing
 - `tests/visual.spec.ts` - Visual regression testing examples
 - `tests/api.spec.ts` - API testing and network mocking
@@ -211,7 +213,9 @@ playwright-tutorial/
 - Remember me checkbox
 - Loading states during submission
 - Success and error messages
-- Demo credentials provided
+- **Real API authentication** with JWT tokens
+- HTTP-only cookie session management
+- Demo credentials provided (3 test accounts)
 - Responsive design
 
 ### Contact Page
@@ -508,9 +512,12 @@ npx playwright show-report                           # Open report
 
 ## 📝 Demo Credentials
 
-For testing the login functionality:
-- **Email**: test@example.com
-- **Password**: password123
+For testing the login functionality, use any of these accounts:
+- **Test User**: test@example.com / password123
+- **Admin User**: admin@example.com / admin123  
+- **Regular User**: user@example.com / user123
+
+See [API.md](./API.md) for complete API documentation.
 
 ## 🤝 Contributing
 
