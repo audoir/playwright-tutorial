@@ -723,51 +723,72 @@ By the end of this section, you'll understand:
 
 ### 🌐 **HANDS-ON: Direct API Testing**
 
-**Step 1**: Examine the API test file:
+**Step 1**: Examine the real API test file:
 ```bash
-# Open tests/api.spec.ts and study the API test patterns
+# Open tests/api.login.spec.ts and study the login API test patterns
 ```
 
 **Step 2**: Run API tests to see direct API testing:
 ```bash
-npx playwright test tests/api.spec.ts --headed
+npx playwright test tests/api.login.spec.ts --headed
 ```
-Notice how these tests don't open a browser - they test APIs directly.
+Notice how these tests don't open a browser - they test the login API directly.
 
-**Step 3**: Check what APIs are being tested:
+**Step 3**: Check what login API scenarios are tested:
 ```bash
-# Look at the test output to see which endpoints are tested
-# The tests verify /api/products and other endpoints
+# Look at the test output to see which login scenarios are covered
+# The tests verify validation, authentication, error handling, and edge cases
 ```
 
 ### Testing API Requests
 
-Playwright can test APIs directly:
+Playwright can test APIs directly using the `request` fixture. Here are real examples from our login API:
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test('API endpoint returns correct data', async ({ request }) => {
-  const response = await request.get('/api/products');
-  expect(response.status()).toBe(200);
-  
-  const data = await response.json();
-  expect(data).toHaveLength(6);
-  expect(data[0]).toHaveProperty('name');
-  expect(data[0]).toHaveProperty('price');
-});
+test.describe("Login API", () => {
+  const API_BASE_URL = process.env.BASE_URL || "http://localhost:3000";
+  const LOGIN_ENDPOINT = `${API_BASE_URL}/api/auth/login`;
 
-test('POST request creates new item', async ({ request }) => {
-  const response = await request.post('/api/products', {
-    data: {
-      name: 'New Product',
-      price: 99.99
-    }
+  test("should return 400 for missing email", async ({ request }) => {
+    const response = await request.post(LOGIN_ENDPOINT, {
+      data: {
+        password: "password123",
+        rememberMe: false
+      }
+    });
+
+    expect(response.status()).toBe(400);
+    const data = await response.json();
+    expect(data.error).toBe("Email and password are required");
   });
-  
-  expect(response.status()).toBe(201);
-  const newProduct = await response.json();
-  expect(newProduct.name).toBe('New Product');
+
+  test("should return 200 for valid credentials", async ({ request }) => {
+    const response = await request.post(LOGIN_ENDPOINT, {
+      data: {
+        email: "test@example.com",
+        password: "password123",
+        rememberMe: false
+      }
+    });
+
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    
+    expect(data.success).toBe(true);
+    expect(data.user).toEqual({
+      id: 1,
+      email: "test@example.com",
+      name: "Test User"
+    });
+    expect(data.token).toBeDefined();
+
+    // Check that auth cookie is set
+    const cookies = response.headers()['set-cookie'];
+    expect(cookies).toBeDefined();
+    expect(cookies).toContain('auth-token=');
+  });
 });
 ```
 
@@ -793,32 +814,30 @@ test('should handle API errors gracefully', async ({ page }) => {
 
 ### 🎭 **HANDS-ON: Network Mocking and Error Testing**
 
-**Step 1**: Run tests with network mocking:
+**Step 1**: Run the login API tests to see direct API testing:
 ```bash
-npx playwright test tests/api.spec.ts -g "should handle network errors" --headed
+npx playwright test tests/api.login.spec.ts -g "invalid credentials" --headed
 ```
-Watch how the UI responds to mocked API failures.
+Watch how the API handles authentication errors.
 
-**Step 2**: Examine network mocking patterns:
+**Step 2**: Test different validation scenarios:
 ```bash
-# Look at tests/api.spec.ts for different mocking scenarios:
-# - Success responses with custom data
-# - Error responses (500, 404, etc.)
-# - Slow responses (testing loading states)
+# Run validation tests to see how the API handles bad input
+npx playwright test tests/api.login.spec.ts -g "missing" --headed
 ```
 
-**Step 3**: Test different error scenarios:
+**Step 3**: Test response time and performance:
 ```bash
-# Run specific error handling tests
-npx playwright test tests/api.spec.ts -g "error" --headed
+# Run performance tests to verify API response times
+npx playwright test tests/api.login.spec.ts -g "response time" --headed
 ```
 
-**Step 4**: Combine UI and API testing:
+**Step 4**: Combine UI and API testing with integration tests:
 ```bash
-# Run tests that verify both UI behavior and API calls
-npx playwright test tests/products.spec.ts -g "should add product to cart" --headed
+# Run integration tests that verify both UI behavior and API calls
+npx playwright test tests/login.integration.spec.ts --headed
 ```
-This test verifies the UI updates AND that the correct API calls are made.
+These tests verify the UI updates AND that the correct API calls are made to the real login endpoint.
 
 ### Testing Network Conditions
 
